@@ -1,0 +1,33 @@
+# BƯỚC 1: ĐỊNH NGHĨA ĐƯỜNG DẪN VÀ TẠO BIẾN ĐẾM
+$SourceRoot = "D:\TaiLieuHocTap"
+$Destination = "D:\TapHopCuoiCung"
+$Counter = 1
+
+# Tạo thư mục đích nếu chưa có
+if (-not (Test-Path -Path $Destination)) {
+    New-Item -Path $Destination -ItemType Directory | Out-Null
+}
+
+# BƯỚC 2: TÌM KIẾM VÀ SAO CHÉP TẤT CẢ TỆP TIN
+# Lấy tất cả tệp tin trong thư mục gốc và các thư mục con
+$FilesToCopy = Get-ChildItem -Path $SourceRoot -Recurse -File
+
+# Lặp qua từng tệp tin để sao chép và đổi tên
+foreach ($File in $FilesToCopy) {
+    # Lấy đuôi mở rộng của tệp tin (ví dụ: .jpg, .pdf)
+    $Extension = $File.Extension
+    
+    # Tạo tên tệp mới theo thứ tự (ví dụ: 1.jpg, 2.pdf)
+    $NewFileName = "$($Counter)$($Extension)"
+    
+    # Tạo đường dẫn đích
+    $Target = Join-Path -Path $Destination -ChildPath $NewFileName
+    
+    # Sao chép tệp tin gốc vào thư mục đích với tên mới
+    Copy-Item -Path $File.FullName -Destination $Target
+    
+    # Tăng biến đếm cho tệp tin tiếp theo
+    $Counter++
+}
+
+Write-Host "Hoàn tất! Đã gộp và đổi tên $($Counter - 1) tệp tin vào thư mục $Destination"
